@@ -1,26 +1,49 @@
-import React from 'react';
-import { SafeAreaView, Text, StyleSheet } from 'react-native';
+import React, { useContext } from 'react';
+import { SafeAreaView, View, Text, StyleSheet } from 'react-native';
+import AppProvider from './context/AppProvider';
+import AppContext from './context/AppContext';
+import LoginScreen from './screens/LoginScreen';
+import HomeScreen from './screens/HomeScreen';
+import BottomBar from './components/BottomBar';
+import { COLORS } from './theme/colors';
+
+const MainRouter = () => {
+  const { state } = useContext(AppContext);
+
+  switch (state.currentScreen) {
+    case 'Login':
+      return <LoginScreen />;
+    case 'Home':
+      return <HomeScreen />;
+    default:
+      return (
+        <View style={styles.placeholder}>
+          <View style={styles.center}>
+            <Text style={styles.placeholderText}>
+              Ecrã em construção: {state.currentScreen}
+            </Text>
+          </View>
+          <BottomBar />
+        </View>
+      );
+  }
+};
 
 const App = () => {
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Gestão de Ginásio</Text>
-    </SafeAreaView>
+    <AppProvider>
+      <SafeAreaView style={styles.root}>
+        <MainRouter />
+      </SafeAreaView>
+    </AppProvider>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#111111',
-  },
+  root: { flex: 1, backgroundColor: COLORS.bgDark },
+  placeholder: { flex: 1, backgroundColor: COLORS.bgLight },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  placeholderText: { fontSize: 18, color: COLORS.black, fontWeight: '600' },
 });
 
 export default App;
