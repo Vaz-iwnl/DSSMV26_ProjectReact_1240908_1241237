@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
-import { SafeAreaView, View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AppProvider from './context/AppProvider';
 import AppContext from './context/AppContext';
 import LoginScreen from './screens/LoginScreen';
@@ -31,11 +32,13 @@ const MainRouter = () => {
 
 const App = () => {
   return (
-    <AppProvider>
-      <SafeAreaView style={styles.root}>
-        <MainRouter />
-      </SafeAreaView>
-    </AppProvider>
+    <SafeAreaProvider>
+      <AppProvider>
+        <SafeAreaView style={styles.root}>
+          <MainRouter />
+        </SafeAreaView>
+      </AppProvider>
+    </SafeAreaProvider>
   );
 };
 
