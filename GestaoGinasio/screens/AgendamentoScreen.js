@@ -118,6 +118,12 @@ const AgendamentoScreen = () => {
     }
   };
 
+  const aulasDoProfessor = (state.aulas || []).filter(
+    item =>
+      item.professor?.toLowerCase().trim() ===
+      state.user?.nome?.toLowerCase().trim(),
+  );
+
   return (
     <View style={styles.screen}>
       <View style={styles.content}>

@@ -23,7 +23,7 @@ const HomeScreen = () => {
         <TouchableOpacity
           style={styles.cardLarge}
           activeOpacity={0.85}
-          onPress={() => dispatch(navigate('Agendamento'))}>
+          onPress={() => dispatch(navigate('Calendario'))}>
           <Image
             source={require('../figures/imagem_calendario.png')}
             style={styles.cardImage}
