@@ -6,6 +6,7 @@ import AppContext from './context/AppContext';
 import LoginScreen from './screens/LoginScreen';
 import HomeScreen from './screens/HomeScreen';
 import AgendamentoScreen from './screens/AgendamentoScreen';
+import CalendarioScreen from './screens/CalendarioScreen';
 import BottomBar from './components/BottomBar';
 import { COLORS } from './theme/colors';
 
@@ -17,6 +18,8 @@ const MainRouter = () => {
       return <LoginScreen />;
     case 'Home':
       return <HomeScreen />;
+    case 'Calendario':
+          return <CalendarioScreen />;
     case 'MenuInstrutor':
           return <AgendamentoScreen />;
     default:
