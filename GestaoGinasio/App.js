@@ -7,11 +7,13 @@ import LoginScreen from './screens/LoginScreen';
 import HomeScreen from './screens/HomeScreen';
 import AgendamentoScreen from './screens/AgendamentoScreen';
 import CalendarioScreen from './screens/CalendarioScreen';
+import SurpresaScreen from './screens/SurpresaScreen';
 import BottomBar from './components/BottomBar';
 import { COLORS } from './theme/colors';
 
 const MainRouter = () => {
   const { state } = useContext(AppContext);
+  console.log('[ROUTER] A renderizar ecrã:', state.currentScreen);
 
   switch (state.currentScreen) {
     case 'Login':
@@ -22,6 +24,8 @@ const MainRouter = () => {
           return <CalendarioScreen />;
     case 'MenuInstrutor':
           return <AgendamentoScreen />;
+    case 'Surpresa':
+          return <SurpresaScreen />;
     default:
       return (
         <View style={styles.placeholder}>

@@ -9,6 +9,7 @@ import {
 } from './Actions';
 
 const reducer = (state, action) => {
+console.log('[FLUX - REDUCER] Action:', action.type, '| Payload:', action.payload);
   switch (action.type) {
     case LOGIN_SUCCESS:
       return {
@@ -52,6 +53,11 @@ const reducer = (state, action) => {
         aulas: (state.aulas || []).filter(
             item => item._id !== action.payload
         ),
+      };
+    case ADD_INSCRICAO:
+      return {
+          ...state,
+          inscricoes: [...(state.inscricoes || []), action.payload],
       };
     default:
       return state;

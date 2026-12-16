@@ -41,3 +41,10 @@ export const deleteAulaAction = id => ({
   type: DELETE_AULA,
   payload: id,
 });
+
+export const ADD_INSCRICAO = 'ADD_INSCRICAO';
+
+export const addInscricao = item => ({
+  type: ADD_INSCRICAO,
+  payload: item,
+});

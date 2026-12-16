@@ -9,6 +9,7 @@ const HEADERS = {
 
 // --- READ (GET) ---
 export const getAulas = async () => {
+    console.log('[API] GET /aulas');
     const response = await fetch(`${BASE_URL}/aulas`, {
         method: 'GET',
         headers: HEADERS,
@@ -33,6 +34,29 @@ export const getUsers = async () => {
     });
     if (!response.ok) throw new Error('Erro ao carregar utilizadores');
     return await response.json();
+};
+
+export const getInscricoes = async (query = null) => {
+  const url = query
+    ? `${BASE_URL}/inscricoes?q=${encodeURIComponent(JSON.stringify(query))}`
+    : `${BASE_URL}/inscricoes`;
+
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: HEADERS,
+  });
+  if (!response.ok) throw new Error('Erro ao carregar inscrições');
+  return await response.json();
+};
+
+export const createInscricao = async dados => {
+  const response = await fetch(`${BASE_URL}/inscricoes`, {
+    method: 'POST',
+    headers: HEADERS,
+    body: JSON.stringify(dados),
+  });
+  if (!response.ok) throw new Error('Erro ao efetuar inscrição');
+  return await response.json();
 };
 
 // --- CREATE (POST) ---
