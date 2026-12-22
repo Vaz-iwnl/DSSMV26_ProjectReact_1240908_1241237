@@ -10,6 +10,7 @@ import CalendarioScreen from './screens/CalendarioScreen';
 import SurpresaScreen from './screens/SurpresaScreen';
 import BottomBar from './components/BottomBar';
 import { COLORS } from './theme/colors';
+import PerfilScreen from './screens/PerfilScreen';
 
 const MainRouter = () => {
   const { state } = useContext(AppContext);
@@ -21,11 +22,13 @@ const MainRouter = () => {
     case 'Home':
       return <HomeScreen />;
     case 'Calendario':
-          return <CalendarioScreen />;
+      return <CalendarioScreen />;
     case 'MenuInstrutor':
-          return <AgendamentoScreen />;
+      return <AgendamentoScreen />;
     case 'Surpresa':
-          return <SurpresaScreen />;
+      return <SurpresaScreen />;
+    case 'Perfil':
+      return <PerfilScreen />;
     default:
       return (
         <View style={styles.placeholder}>

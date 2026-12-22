@@ -82,11 +82,21 @@ export const updateAula = async (id, dados) => {
 };
 
 // --- DELETE (DELETE) ---
-export const deleteAula = async (id) => {
-    const response = await fetch(`${BASE_URL}/aulas/${id}`, {
-        method: 'DELETE',
-        headers: HEADERS,
-    });
-    if (!response.ok) throw new Error('Erro ao apagar aula');
-    return true;
+export const deleteAula = async id => {
+  const response = await fetch(`${BASE_URL}/aulas/${id}`, {
+    method: 'DELETE',
+    headers: HEADERS,
+  });
+  if (!response.ok) throw new Error('Erro ao apagar aula');
+  return true;
+};
+// --- UPDATE USER PASSWORD (PUT) ---
+export const updateUserPassword = async (id, dados) => {
+  const response = await fetch(`${BASE_URL}/users/${id}`, {
+    method: 'PUT',
+    headers: HEADERS,
+    body: JSON.stringify(dados),
+  });
+  if (!response.ok) throw new Error('Erro ao atualizar password');
+  return await response.json();
 };
