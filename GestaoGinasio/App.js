@@ -11,6 +11,8 @@ import SurpresaScreen from './screens/SurpresaScreen';
 import BottomBar from './components/BottomBar';
 import { COLORS } from './theme/colors';
 import PerfilScreen from './screens/PerfilScreen';
+import MinhasAulasScreen from './screens/MinhasAulasScreen';
+
 
 const MainRouter = () => {
   const { state } = useContext(AppContext);
@@ -29,6 +31,8 @@ const MainRouter = () => {
       return <SurpresaScreen />;
     case 'Perfil':
       return <PerfilScreen />;
+    case 'MinhasAulas':
+      return <MinhasAulasScreen />;
     default:
       return (
         <View style={styles.placeholder}>

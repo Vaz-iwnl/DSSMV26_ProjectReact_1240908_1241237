@@ -7,6 +7,9 @@ export const SET_AULAS = 'SET_AULAS';
 export const ADD_AULA = 'ADD_AULA';
 export const UPDATE_AULA = 'UPDATE_AULA';
 export const DELETE_AULA = 'DELETE_AULA';
+export const ADD_INSCRICAO = 'ADD_INSCRICAO';
+export const SET_INSCRICOES = 'SET_INSCRICOES';
+export const DELETE_INSCRICAO = 'DELETE_INSCRICAO';
 
 export const loginSuccess = user => ({
   type: LOGIN_SUCCESS,
@@ -42,9 +45,17 @@ export const deleteAulaAction = id => ({
   payload: id,
 });
 
-export const ADD_INSCRICAO = 'ADD_INSCRICAO';
-
 export const addInscricao = item => ({
   type: ADD_INSCRICAO,
   payload: item,
+});
+
+export const setInscricoes = lista => ({
+  type: SET_INSCRICOES,
+  payload: lista,
+});
+
+export const deleteInscricaoAction = id => ({
+  type: DELETE_INSCRICAO,
+  payload: id,
 });

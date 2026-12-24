@@ -188,7 +188,7 @@ const AgendamentoScreen = () => {
 
         {/* Lista de Aulas (Read + Edit + Delete) */}
         <FlatList
-          data={state.aulas || []}
+          data={aulasDoProfessor}
           keyExtractor={item => item._id}
           renderItem={({ item }) => (
             <View style={styles.card}>

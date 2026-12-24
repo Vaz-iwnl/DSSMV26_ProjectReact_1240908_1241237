@@ -100,3 +100,13 @@ export const updateUserPassword = async (id, dados) => {
   if (!response.ok) throw new Error('Erro ao atualizar password');
   return await response.json();
 };
+// --- DELETE INSCRIÇÃO (DELETE) ---
+export const deleteInscricao = async id => {
+  console.log('[API] DELETE /inscricoes/' + id);
+  const response = await fetch(`${BASE_URL}/inscricoes/${id}`, {
+    method: 'DELETE',
+    headers: HEADERS,
+  });
+  if (!response.ok) throw new Error('Erro ao cancelar inscrição');
+  return true;
+};

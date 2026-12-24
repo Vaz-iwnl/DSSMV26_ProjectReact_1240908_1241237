@@ -6,6 +6,9 @@ import {
   ADD_AULA,
   UPDATE_AULA,
   DELETE_AULA,
+  SET_INSCRICOES,
+  ADD_INSCRICAO,
+  DELETE_INSCRICAO,
 } from './Actions';
 
 const reducer = (state, action) => {
@@ -23,6 +26,7 @@ console.log('[FLUX - REDUCER] Action:', action.type, '| Payload:', action.payloa
         user: null,
         currentScreen: 'Login',
         screenParams: null,
+        inscricoes: [],
       };
     case NAVIGATE:
       return {
@@ -58,6 +62,18 @@ console.log('[FLUX - REDUCER] Action:', action.type, '| Payload:', action.payloa
       return {
           ...state,
           inscricoes: [...(state.inscricoes || []), action.payload],
+      };
+    case SET_INSCRICOES:
+      return {
+          ...state,
+          inscricoes: action.payload,
+      };
+    case DELETE_INSCRICAO:
+      return {
+          ...state,
+          inscricoes: (state.inscricoes || []).filter(
+            item => item._id !== action.payload,
+          ),
       };
     default:
       return state;
