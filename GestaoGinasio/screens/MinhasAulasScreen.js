@@ -14,6 +14,17 @@ import { getInscricoes, deleteInscricao } from '../services/api';
 import BottomBar from '../components/BottomBar';
 import { COLORS } from '../theme/colors';
 
+const aulaAindaNaoPassou = dataStr => {
+  if (!dataStr || !dataStr.includes('/')) return true;
+
+  const [dia, mes, ano] = dataStr.split('/').map(Number);
+  const dataDaAula = new Date(ano, mes - 1, dia);
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+
+  return dataDaAula >= hoje;
+};
+
 const MinhasAulasScreen = () => {
   const { state, dispatch } = useContext(AppContext);
   const [loading, setLoading] = useState(false);
@@ -66,6 +77,10 @@ const MinhasAulasScreen = () => {
     }
   };
 
+  const inscricoesFuturas = (state.inscricoes || []).filter(inscricao =>
+    aulaAindaNaoPassou(inscricao.data_aula),
+  );
+
   return (
     <View style={styles.screen}>
       <View style={styles.content}>
@@ -79,7 +94,7 @@ const MinhasAulasScreen = () => {
           />
         ) : (
           <FlatList
-            data={state.inscricoes || []}
+            data={inscricoesFuturas}
             keyExtractor={item => item._id}
             ListEmptyComponent={
               <Text style={styles.emptyText}>
@@ -96,7 +111,8 @@ const MinhasAulasScreen = () => {
                 <TouchableOpacity
                   style={styles.btnCancelar}
                   disabled={deletingId === item._id}
-                  onPress={() => confirmarCancelamento(item)}>
+                  onPress={() => confirmarCancelamento(item)}
+                >
                   {deletingId === item._id ? (
                     <ActivityIndicator color={COLORS.white} />
                   ) : (

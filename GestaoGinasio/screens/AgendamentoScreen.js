@@ -8,6 +8,7 @@ import {
   Alert,
   ActivityIndicator,
   StyleSheet,
+  ScrollView,
 } from 'react-native';
 import AppContext from '../context/AppContext';
 import {
@@ -16,11 +17,26 @@ import {
   updateAulaAction,
   deleteAulaAction,
 } from '../context/Actions';
-import { getAulas, createAula, updateAula, deleteAula } from '../services/api';
+import {
+  getAulas,
+  createAula,
+  updateAula,
+  deleteAula,
+  getDesportos,
+} from '../services/api';
 import BottomBar from '../components/BottomBar';
 import { COLORS } from '../theme/colors';
 
-// Limpa o formato ISO da RestDB (ex: "1970-01-01T10:00:00.000Z" -> "10:00")
+const DIAS_VALIDOS = [
+  'Segunda',
+  'Terça',
+  'Quarta',
+  'Quinta',
+  'Sexta',
+  'Sábado',
+  'Domingo',
+];
+
 const formatarHora = valorHora => {
   if (!valorHora) return '';
   const str = String(valorHora);
@@ -30,8 +46,18 @@ const formatarHora = valorHora => {
   return str;
 };
 
+const normalizar = texto =>
+  String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+const horaEhValida = horaStr => /^([01]\d|2[0-3]):([0-5]\d)$/.test(horaStr);
+
 const AgendamentoScreen = () => {
   const { state, dispatch } = useContext(AppContext);
+  const [modalidadesDisponiveis, setModalidadesDisponiveis] = useState([]);
   const [modalidade, setModalidade] = useState('');
   const [diaSemana, setDiaSemana] = useState('');
   const [hora, setHora] = useState('');
@@ -43,8 +69,12 @@ const AgendamentoScreen = () => {
   const carregarDados = useCallback(async () => {
     try {
       setLoading(true);
-      const lista = await getAulas();
+      const [lista, listaDesportos] = await Promise.all([
+        getAulas(),
+        getDesportos(),
+      ]);
       dispatch(setAulas(lista));
+      setModalidadesDisponiveis(listaDesportos || []);
     } catch (error) {
       Alert.alert('Erro', 'Não foi possível ligar à API.');
     } finally {
@@ -57,16 +87,57 @@ const AgendamentoScreen = () => {
   }, [carregarDados]);
 
   const handleGuardar = async () => {
+    if (!state.user?.professor) {
+      Alert.alert(
+        'Acesso negado',
+        'Apenas professores podem criar ou editar aulas.',
+      );
+      return;
+    }
+
     if (!modalidade.trim() || !diaSemana.trim() || !hora.trim()) {
       Alert.alert('Atenção', 'Preenche modalidade, dia da semana e hora.');
+      return;
+    }
+
+    const modalidadeExiste = modalidadesDisponiveis.some(
+      d => normalizar(d.nome) === normalizar(modalidade),
+    );
+
+    if (!modalidadeExiste) {
+      Alert.alert(
+        'Modalidade inválida',
+        'Só podes criar aulas com modalidades que existam na lista de Desportos.',
+      );
+      return;
+    }
+
+    const diaEncontrado = DIAS_VALIDOS.find(
+      d => normalizar(d) === normalizar(diaSemana),
+    );
+
+    if (!diaEncontrado) {
+      Alert.alert(
+        'Dia inválido',
+        'Usa um dia da semana válido: Segunda, Terça, Quarta, Quinta, Sexta, Sábado ou Domingo.',
+      );
+      return;
+    }
+
+    const horaLimpa = hora.trim();
+    if (!horaEhValida(horaLimpa)) {
+      Alert.alert(
+        'Hora inválida',
+        'Insere uma hora válida no formato HH:MM (ex: 09:00 ou 18:30).',
+      );
       return;
     }
 
     const payload = {
       modalidade: modalidade.trim(),
       professor: state.user?.nome || 'Nuno Santos',
-      dia_semana: diaSemana.trim(),
-      hora: hora.trim(),
+      dia_semana: diaEncontrado,
+      hora: horaLimpa,
       duracao: duracao.trim() || '60 min',
       lotacao: Number(lotacao) || 16,
     };
@@ -124,24 +195,54 @@ const AgendamentoScreen = () => {
       state.user?.nome?.toLowerCase().trim(),
   );
 
+  if (!state.user?.professor) {
+    return (
+      <View style={styles.screen}>
+        <View style={[styles.content, styles.center]}>
+          <Text style={styles.title}>Acesso Restrito</Text>
+          <Text style={styles.cardSub}>
+            Apenas professores podem gerir e criar aulas.
+          </Text>
+        </View>
+        <BottomBar />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.screen}>
       <View style={styles.content}>
         <Text style={styles.title}>Calendário de Aulas</Text>
 
-        <View style={styles.bannerConstrucao}>
-          <Text style={styles.bannerText}>Em construção</Text>
-        </View>
-
-        {/* Formulário Create / Update */}
         <View style={styles.form}>
-          <TextInput
-            style={styles.input}
-            placeholder="Modalidade (ex: Kickboxe, Cross-fit)"
-            placeholderTextColor={COLORS.textHint}
-            value={modalidade}
-            onChangeText={setModalidade}
-          />
+          <Text style={styles.label}>Escolhe a modalidade:</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.chipsScroll}
+          >
+            {modalidadesDisponiveis.map(item => {
+              const selecionada =
+                normalizar(modalidade) === normalizar(item.nome);
+              return (
+                <TouchableOpacity
+                  key={item._id}
+                  style={[styles.chip, selecionada && styles.chipActive]}
+                  onPress={() => setModalidade(item.nome)}
+                >
+                  <Text
+                    style={[
+                      styles.chipText,
+                      selecionada && styles.chipTextActive,
+                    ]}
+                  >
+                    {item.nome}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+
           <View style={styles.row}>
             <TextInput
               style={[styles.input, styles.halfInput]}
@@ -186,7 +287,6 @@ const AgendamentoScreen = () => {
           <ActivityIndicator size="large" color={COLORS.redPrimary} />
         )}
 
-        {/* Lista de Aulas (Read + Edit + Delete) */}
         <FlatList
           data={aulasDoProfessor}
           keyExtractor={item => item._id}
@@ -227,27 +327,41 @@ const AgendamentoScreen = () => {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bgDark },
   content: { flex: 1, paddingHorizontal: 20, paddingTop: 24 },
+  center: { justifyContent: 'center', alignItems: 'center' },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
     color: COLORS.white,
-    marginBottom: 8,
+    marginBottom: 14,
     textAlign: 'center',
   },
-  bannerConstrucao: {
-    alignSelf: 'center',
+  label: {
+    color: '#CCCCCC',
+    fontSize: 13,
+    marginBottom: 8,
+  },
+  chipsScroll: {
+    marginBottom: 12,
+  },
+  chip: {
+    backgroundColor: '#1E1E1E',
     borderWidth: 1,
     borderColor: COLORS.redPrimary,
     borderRadius: 20,
-    paddingVertical: 4,
+    paddingVertical: 8,
     paddingHorizontal: 14,
-    marginBottom: 16,
+    marginRight: 8,
   },
-  bannerText: {
-    color: COLORS.redPrimary,
-    fontSize: 12,
+  chipActive: {
+    backgroundColor: COLORS.redPrimary,
+  },
+  chipText: {
+    color: COLORS.white,
+    fontSize: 13,
     fontWeight: 'bold',
-    textTransform: 'uppercase',
+  },
+  chipTextActive: {
+    color: COLORS.white,
   },
   form: { marginBottom: 14 },
   input: {

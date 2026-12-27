@@ -12,6 +12,8 @@ import BottomBar from './components/BottomBar';
 import { COLORS } from './theme/colors';
 import PerfilScreen from './screens/PerfilScreen';
 import MinhasAulasScreen from './screens/MinhasAulasScreen';
+import DesportosScreen from './screens/DesportosScreen';
+
 
 
 const MainRouter = () => {
@@ -29,6 +31,8 @@ const MainRouter = () => {
       return <AgendamentoScreen />;
     case 'Surpresa':
       return <SurpresaScreen />;
+    case 'Desportos':
+      return <DesportosScreen />;
     case 'Perfil':
       return <PerfilScreen />;
     case 'MinhasAulas':
