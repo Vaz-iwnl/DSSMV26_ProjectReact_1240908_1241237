@@ -69,6 +69,16 @@ export const createAula = async (dados) => {
     if (!response.ok) throw new Error('Erro ao criar aula');
     return await response.json();
 };
+export const createUser = async userData => {
+    const response = await fetch(`${BASE_URL}/users`, {
+        method: 'POST',
+        headers: HEADERS,
+        body: JSON.stringify(userData),
+    });
+    if (!response.ok) throw new Error('Erro ao criar conta');
+    return await response.json();
+};
+
 
 // --- UPDATE (PUT) ---
 export const updateAula = async (id, dados) => {

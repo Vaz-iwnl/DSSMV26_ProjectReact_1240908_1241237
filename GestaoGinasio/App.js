@@ -13,6 +13,8 @@ import { COLORS } from './theme/colors';
 import PerfilScreen from './screens/PerfilScreen';
 import MinhasAulasScreen from './screens/MinhasAulasScreen';
 import DesportosScreen from './screens/DesportosScreen';
+import RegisterScreen from './screens/RegisterScreen';
+
 
 
 
@@ -21,6 +23,8 @@ const MainRouter = () => {
   console.log('[ROUTER] A renderizar ecrã:', state.currentScreen);
 
   switch (state.currentScreen) {
+    case 'Register':
+      return <RegisterScreen />;
     case 'Login':
       return <LoginScreen />;
     case 'Home':
